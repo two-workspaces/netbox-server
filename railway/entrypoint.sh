@@ -43,7 +43,7 @@ on_term() {
   [ -n "$WEB_PID" ] && kill -TERM "$WEB_PID" 2>/dev/null
   if [ -n "$WORKER_PID" ]; then
     touch /tmp/stopping
-    pkill -TERM -o -f 'manage.py rqworker' 2>/dev/null
+    pkill -TERM -o -f 'python3 .*railway/worker.py' 2>/dev/null
   fi
   wait
   exit 0
@@ -58,7 +58,7 @@ if [[ "$limit" =~ ^[0-9]+$ ]]; then
 else
   mem_mb=$(($(awk '/^MemTotal/ {print $2}' /proc/meminfo) / 1024)); seen="no limit file, ${mem_mb} MB visible"; exact=0
 fi
-floor="${NETBOX_MIN_MEMORY_MB:-400}"
+floor="${NETBOX_MIN_MEMORY_MB:-900}"
 if [ $exact = 1 ] && [ "$mem_mb" -lt "$floor" ]; then
   notice "not enough memory
 This service has ${mem_mb} MB of memory and NetBox needs at least ${floor} MB.
@@ -138,7 +138,7 @@ The deploy log says why. A redeploy tries again."
 worker() {
   echo 500 >/proc/self/oom_score_adj 2>/dev/null
   while [ ! -e /tmp/stopping ]; do
-    as_app python3 manage.py rqworker high default low 2>&1 | grep --line-buffered -v '^🧬'
+    as_app python3 "$R/worker.py" 2>&1 | grep --line-buffered -v '^🧬'
     [ -e /tmp/stopping ] && break
     log "the background worker stopped; starting it again in 5 seconds"
     sleep 5
@@ -163,5 +163,5 @@ wait "$WEB_PID"
 rc=$?
 log "the web server stopped with code $rc"
 touch /tmp/stopping
-pkill -TERM -o -f 'manage.py rqworker' 2>/dev/null
+pkill -TERM -o -f 'python3 .*railway/worker.py' 2>/dev/null
 exit "${rc/#0/1}"
