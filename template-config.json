@@ -1,0 +1,206 @@
+{
+  "buckets": {},
+  "services": {
+    "51bed6ce-b477-44e5-a5a2-91c66bb2b974": {
+      "name": "NetBox",
+      "icon": "https://raw.githubusercontent.com/two-workspaces/netbox-server/main/icon.svg",
+      "build": {},
+      "source": {
+        "image": "ghcr.io/two-workspaces/netbox-server:TAG"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/login/",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "cbfc3ebf-47aa-4d72-be9e-7823a39e9986": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "SUPERUSER_NAME": {
+          "defaultValue": "admin",
+          "description": "User name for the first sign-in. Read when NetBox starts; a new name adds another administrator.",
+          "isOptional": false
+        },
+        "SUPERUSER_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated password for the first sign-in (12+ characters). A new value here sets the password again, which helps if you are locked out.",
+          "isOptional": false
+        },
+        "SUPERUSER_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email shown on the administrator's account; read once, when the account is created.",
+          "isOptional": false
+        },
+        "SECRET_KEY": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated key that signs sessions (50+ characters). A new one signs everybody out.",
+          "isOptional": false
+        },
+        "API_TOKEN_PEPPER_1": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated secret mixed into every API token (50+ characters). Keep it: a new one makes all API tokens stop working.",
+          "isOptional": false
+        },
+        "DB_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private address of Postgres; leave as is.",
+          "isOptional": false
+        },
+        "DB_NAME": {
+          "defaultValue": "${{Postgres.POSTGRES_DB}}",
+          "description": "Database name from Postgres; leave as is.",
+          "isOptional": false
+        },
+        "DB_USER": {
+          "defaultValue": "${{Postgres.POSTGRES_USER}}",
+          "description": "Database user from Postgres; leave as is.",
+          "isOptional": false
+        },
+        "DB_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Database password from Postgres; leave as is.",
+          "isOptional": false
+        },
+        "REDIS_HOST": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private address of Redis; leave as is.",
+          "isOptional": false
+        },
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{Redis.REDIS_PASSWORD}}",
+          "description": "Password from Redis; leave as is.",
+          "isOptional": false
+        },
+        "TIME_ZONE": {
+          "defaultValue": "UTC",
+          "description": "Time zone for dates in NetBox, for example Europe/Berlin.",
+          "isOptional": false
+        },
+        "CENSUS_REPORTING_ENABLED": {
+          "defaultValue": "false",
+          "description": "false sends nothing to NetBox's makers. true reports the version and a random ID when a worker starts.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port NetBox listens on; the public domain uses it. Leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "1200",
+          "description": "Time for the first start, which creates the database tables.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for open requests and a running job to finish before a redeploy.",
+          "isOptional": false
+        }
+      }
+    },
+    "ed526c44-4a6f-464f-98fa-02ebab36a893": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c max_wal_size=256MB'"
+      },
+      "volumeMounts": {
+        "a3b813b9-03f3-499c-a7cd-4fc0b19946ea": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "netbox",
+          "description": "Database user; leave as is.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password. Set when the volume is empty; changing it here later doesn't change the database.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "netbox",
+          "description": "Database name; leave as is.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory on the volume; leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection URL on the private network; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly.",
+          "isOptional": false
+        }
+      }
+    },
+    "4d356816-1be0-4818-b42c-abe17fc4adea": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'rm -rf /data/lost+found; exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --dir /data --appendonly yes --save \"\" --maxmemory-policy noeviction'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "0b725113-2c34-4e4d-b56e-4b0975a40ccd": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated at deploy.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets Redis write its data before a redeploy stops it.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

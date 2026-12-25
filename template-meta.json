@@ -1,0 +1,7 @@
+{
+  "name": "NetBox",
+  "short_name": "NetBox Server",
+  "description": "IPAM and DCIM: IP addresses, racks, devices, cables, circuits + REST API",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/netbox-server/main/icon.svg"
+}
