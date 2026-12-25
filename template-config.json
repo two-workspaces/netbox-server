@@ -6,7 +6,7 @@
       "icon": "https://raw.githubusercontent.com/two-workspaces/netbox-server/main/icon.svg",
       "build": {},
       "source": {
-        "image": "ghcr.io/two-workspaces/netbox-server:TAG"
+        "image": "ghcr.io/two-workspaces/netbox-server:68a8415"
       },
       "deploy": {
         "startCommand": null,

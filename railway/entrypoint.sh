@@ -150,15 +150,14 @@ worker &
 WORKER_PID=$!
 
 # --- web server. A process holds a whole copy of NetBox, so the count follows the memory.
-if [ -z "${GRANIAN_WORKERS:-}" ]; then
-  if [ "$mem_mb" -lt 1500 ]; then GRANIAN_WORKERS=1; else GRANIAN_WORKERS=2; fi
-fi
-export GRANIAN_WORKERS GRANIAN_BLOCKING_THREADS="${GRANIAN_BLOCKING_THREADS:-4}"
+# Each thread can be building a large page, so a small service gets fewer of those too.
+if [ "$mem_mb" -lt 1500 ]; then procs=1 threads=2; else procs=2 threads=4; fi
+export GRANIAN_WORKERS="${GRANIAN_WORKERS:-$procs}" GRANIAN_BLOCKING_THREADS="${GRANIAN_BLOCKING_THREADS:-$threads}"
 log "starting NetBox on port $PORT with $GRANIAN_WORKERS web process(es)"
 as_app granian --host '::' --port "$PORT" --interface wsgi --no-ws --respawn-failed-workers --loop uvloop \
   --log --log-level info --access-log --working-dir /opt/netbox/netbox/ \
   --static-path-route /static --static-path-mount /opt/netbox/netbox/static/ --static-path-dir-to-file index.html \
-  --pid-file /tmp/granian.pid netbox.granian:application &
+  --pid-file /tmp/granian.pid netbox.railway_wsgi:application &
 WEB_PID=$!
 wait "$WEB_PID"
 rc=$?

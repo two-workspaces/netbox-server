@@ -3,5 +3,6 @@
   "short_name": "NetBox Server",
   "description": "IPAM and DCIM: IP addresses, racks, devices, cables, circuits + REST API",
   "category": "Other",
-  "image": "https://raw.githubusercontent.com/two-workspaces/netbox-server/main/icon.svg"
+  "image": "https://raw.githubusercontent.com/two-workspaces/netbox-server/main/icon.svg",
+  "id": "234a1445-02b6-4427-af5b-0d2bb2dad851"
 }
