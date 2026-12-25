@@ -28,13 +28,20 @@ def give_memory_back():
     gc.collect()
     gc.freeze()  # NetBox itself never becomes garbage, so later collections can skip it
     trim(0)
-    settled = rss_mb()
+    base = last = rss_mb()
+    wait = 10
     while True:
-        time.sleep(10)
-        if rss_mb() > settled + 40:
-            gc.collect()
-            trim(0)
-            settled = rss_mb()
+        time.sleep(wait)
+        now = rss_mb()
+        if now < base + 40:
+            wait = 10
+            continue
+        gc.collect()
+        trim(0)
+        after = rss_mb()
+        # still in use, by a long import for example: look again, but less and less often
+        wait = 10 if now - after > 10 or abs(after - last) > 20 else min(wait * 2, 600)
+        last = after
 
 
 threading.Thread(target=give_memory_back, daemon=True).start()
