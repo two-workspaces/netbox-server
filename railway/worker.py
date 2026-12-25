@@ -2,7 +2,8 @@
 
 RQ forks one process for its scheduler and one per job. Python's garbage collector writes to
 every object it visits, so each fork soon held its own copy of NetBox, about 250 MB. Objects
-that exist before a fork are now left out of collection in the child, so the copy stays shared."""
+that exist before a fork are now left out of later collections, in the parent too, so the copy
+stays shared."""
 import gc
 import os
 import sys
@@ -16,7 +17,7 @@ def before_fork():
     gc.freeze()
 
 
-os.register_at_fork(before=before_fork, after_in_parent=gc.unfreeze)
+os.register_at_fork(before=before_fork)
 
 from django.core.management import execute_from_command_line  # noqa: E402
 

@@ -115,12 +115,13 @@ step() {
 The step \"manage.py $*\" stopped with: $(grep -v '^ ' /tmp/step.log | tail -n 2 | tr '\n' ' ')
 The deploy log has the full output. A redeploy tries again."
 }
+version=$(sha256sum /opt/netbox/netbox/release.yaml | cut -c1-16)
 if as_app python3 "$R/schema.py"; then
   log 'first start: loaded the empty database'
+  echo "$version" >/data/railway/version
 elif [ $? != 3 ]; then
   log 'the prepared database could not be loaded; running the migrations instead'
 fi
-version=$(sha256sum /opt/netbox/netbox/release.yaml | cut -c1-16)
 if [ "$(cat /data/railway/version 2>/dev/null)" != "$version" ] || ! as_app python3 manage.py migrate --check >/dev/null 2>&1; then
   step 'applying database migrations (a first start takes a few minutes)' migrate --no-input
   step 'tracing cable paths' trace_paths --no-input
