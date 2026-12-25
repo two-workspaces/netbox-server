@@ -139,7 +139,10 @@ The deploy log says why. A redeploy tries again."
 worker() {
   echo 500 >/proc/self/oom_score_adj 2>/dev/null
   while [ ! -e /tmp/stopping ]; do
-    as_app python3 "$R/worker.py" 2>&1 | grep --line-buffered -v '^🧬'
+    # not a plain pipe: a killed worker leaves children behind that would keep the pipe open
+    as_app python3 "$R/worker.py" > >(grep --line-buffered -v '^🧬') 2>&1 &
+    wait $!
+    pkill -KILL -f 'python3 .*railway/worker.py' 2>/dev/null
     [ -e /tmp/stopping ] && break
     log "the background worker stopped; starting it again in 5 seconds"
     sleep 5
