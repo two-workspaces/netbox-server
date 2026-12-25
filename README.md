@@ -6,7 +6,7 @@
 
 ## About Hosting NetBox
 
-- **Yours from the first second.** The administrator is created with a generated password before the site opens. No API token exists until you make one, and visitors who aren't signed in see only the sign-in page and the API documentation.
+- **Yours from the first second.** The administrator is created with a generated password before the site opens. No API token exists until you make one, and visitors who aren't signed in see only the sign-in page and an empty API documentation page.
 - **Background work included.** The worker runs next to the web server, so custom scripts, webhooks, bulk imports, data source syncs and the daily clean-up work without another service.
 - **Quick first start.** The empty database is part of the image. NetBox's 700 setup migrations, which need about 1 GB of memory and several minutes, don't run on your service.
 - **Uploads that stay.** Images, attached files and custom scripts are on a volume, and Postgres and Redis have one each. Both are reachable only inside the project.
@@ -36,7 +36,7 @@
 
 **API.** Create a token under your user menu → **API Tokens**. Tokens depend on `API_TOKEN_PEPPER_1`: keep that value, because changing it makes every token stop working.
 
-**Memory.** NetBox needs 1 GB; with less it shows a page that says so. Measured on a 1 GB service with 400 devices and 9,600 interfaces: about 0.87 GB in use while six people worked at once, with Postgres at about 0.12 GB and Redis at 0.04 GB. A single request that creates thousands of objects can take half a minute. With 1.5 GB or more it runs two web processes instead of one, and `GRANIAN_WORKERS` sets the number yourself.
+**Memory.** NetBox needs 1 GB; with less it shows a page that says so. Measured on a 1 GB service with 400 devices and 9,600 interfaces: up to 0.9 GB in use while six people worked at once, with Postgres at about 0.12 GB and Redis at 0.04 GB. A single request that creates thousands of objects can take half a minute. With 1.5 GB or more it runs two web processes instead of one and uses about 0.9 GB at rest; `GRANIAN_WORKERS=1` lowers that.
 
 **Settings.** Most [variables of the community image](https://github.com/netbox-community/netbox-docker/blob/release/configuration/configuration.py) work here, for example `LOGIN_TIMEOUT`, `BANNER_LOGIN`, `CHANGELOG_RETENTION` and the `SOCIAL_AUTH_OIDC_…` group for single sign-on. `CENSUS_REPORTING_ENABLED` is off, so nothing is reported to NetBox's makers.
 
